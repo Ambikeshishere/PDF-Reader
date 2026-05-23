@@ -694,42 +694,30 @@
       const page = await pdfDoc.getPage(pageNum);
       const content = await page.getTextContent({ normalizeWhitespace: true });
 
+      // ── Word shards from PDF.js ──
       let items = content.items.filter(it => it.str && it.str.trim().length > 0);
       if (items.length === 0) return [{ type: 'paragraph', text: '' }];
 
-      // Font metrics
+      // Font metrics for spacing decisions
       const heights = items.map(it => it.height || 0).filter(h => h > 1);
       const widths  = items.map(it => it.width  || 0).filter(w => w > 0);
-      const avgH    = heights.length > 0 ? heights.sort((a,b)=>a-b)[Math.floor(heights.length/2)] : 10;
-      const avgW    = widths.length > 0 ? widths.reduce((a,b)=>a+b,0) / widths.length : 5;
-      const Y_TOL   = avgH * 0.6;
-      const SPACE_G = avgW * 0.3;
-      const PARA_G  = avgH * 1.3;
+      const medianH = heights.length ? heights.sort((a,b)=>a-b)[Math.floor(heights.length/2)] : 10;
+      const avgW    = widths.length ? widths.reduce((a,b)=>a+b,0) / widths.length : 5;
 
-      // Merge adjacent fragments
-      const merged = [];
-      for (const item of items) {
-        if (merged.length === 0) { merged.push({ ...item }); continue; }
-        const prev = merged[merged.length - 1];
-        const sameLine = Math.abs(item.transform[5] - prev.transform[5]) <= avgH * 0.4;
-        const xGap = item.transform[4] - (prev.transform[4] + (prev.width || 0));
-        if (sameLine && xGap < avgW * 0.15 && xGap > -avgW) {
-          prev.str += item.str;
-          prev.width = (prev.width || 0) + (item.width || 0) + Math.max(0, xGap);
-        } else {
-          merged.push({ ...item });
-        }
-      }
-      items = merged;
+      const Y_TOL      = medianH * 0.6;   // Y tolerance for same line
+      const GAP_SPACE  = avgW * 0.15;     // min gap between shards → insert space
+      const GAP_BIG    = avgW * 1.8;      // gap that warrants multiple spaces
+      const PARA_GAP   = medianH * 1.3;   // Y gap → new paragraph
 
-      // Sort by Y (desc), X
+      // ════════════════════════════════════════════
+      //  1. GROUP SHARDS INTO LINES  (─── by Y ───)
+      // ════════════════════════════════════════════
       const sorted = items.slice().sort((a, b) => {
         const yd = b.transform[5] - a.transform[5];
         if (Math.abs(yd) > Y_TOL) return yd;
         return a.transform[4] - b.transform[4];
       });
 
-      // Group into lines
       const lines = [];
       let cur = { y: sorted[0].transform[5], items: [] };
       for (const item of sorted) {
@@ -745,26 +733,36 @@
       if (cur.items.length) lines.push(cur);
       if (!lines.length) return [{ type: 'paragraph', text: '' }];
 
-      // Build line text with smart spacing
-      function spacing(prev, next) {
+      // ════════════════════════════════════════════
+      //  2. BUILD LINE TEXT  (─── word by word ───)
+      // ════════════════════════════════════════════
+      // Each PDF shard is a word-piece.  Gap tells us:
+      //   gap < GAP_SPACE  → same word, no space
+      //   gap < GAP_BIG    → separate word, one space
+      //   gap ≥ GAP_BIG    → large gap (column etc.), proportional spaces
+      function shardGap(prev, next) {
         const gap = next.transform[4] - (prev.transform[4] + (prev.width || 0));
-        if (gap < avgW * 0.15) return '';
-        if (gap < avgW * 1.8) return ' ';
+        if (gap < GAP_SPACE) return '';
+        if (gap < GAP_BIG)   return ' ';
         return ' '.repeat(Math.min(Math.round(gap / avgW), 6));
       }
 
       const entries = lines.map(line => {
         let t = '';
         for (let i = 0; i < line.items.length; i++) {
-          if (i > 0) t += spacing(line.items[i-1], line.items[i]);
+          if (i > 0) t += shardGap(line.items[i-1], line.items[i]);
           t += line.items[i].str;
         }
-        return { y: line.y, text: t.replace(/\s{10,}/g,' ').trim(), h: avgH };
+        return { y: line.y, text: t.replace(/\s{10,}/g,' ').trim() };
       }).filter(e => e.text.length > 0);
 
       if (!entries.length) return [{ type: 'paragraph', text: '' }];
 
-      // Heuristics helpers
+      // ════════════════════════════════════════════
+      //  3. GROUP LINES INTO PARAGRAPHS
+      // ════════════════════════════════════════════
+
+      // ── Helpers ──
       function isHeading(t) {
         if (t.length < 3 || t.length > 80) return false;
         const u = t.replace(/[^A-Za-z0-9\s]/g,'');
@@ -785,36 +783,10 @@
         return m && m[1] === m[1].toLowerCase() && m[1] !== m[1].toUpperCase();
       }
 
-      // Mark types
-      const typed = entries.map((e, i) => {
-        const prevY = i > 0 ? entries[i-1].y : e.y + 100;
-        return { ...e, bigGap: (prevY - e.y) > PARA_G * 1.5, isH: isHeading(e.text) };
-      });
-
       const blocks = [];
       let para = [];
 
-      for (let i = 0; i < typed.length; i++) {
-        const e = typed[i];
-        const yGap = i > 0 ? typed[i-1].y - e.y : 0;
-        let brk = false;
-
-        if (i > 0) {
-          const p = typed[i-1];
-          if (yGap > PARA_G) brk = true;
-          if (!endsIncomplete(p.text) && !startsLower(e.text)) brk = true;
-          if (e.isH && yGap > avgH * 0.5) brk = true;
-          if (p.isH) brk = true;
-          if (/^[\d•·\-–—*•·]+[.)\s]/.test(e.text.trim())) brk = true;
-        }
-
-        if (brk && para.length) flush();
-        if (e.isH && !para.length) { flush(); blocks.push({ type:'heading', text:e.text }); continue; }
-        para.push(e.text);
-      }
-      if (para.length) flush();
-
-      function flush() {
+      function flushPara() {
         let t = '';
         for (let i = 0; i < para.length; i++) {
           const l = para[i].trim();
@@ -826,7 +798,7 @@
         }
         let c = t.replace(/\s+/g,' ').trim();
 
-        // Post-processing
+        // ── Post-processing ──
         const abbr = new Set(['dr','mr','mrs','ms','prof','sr','jr','st','vs','etc','al',
           'dept','est','inc','ltd','co','fig','viz','vol','no','pp','u.s','e.g','i.e',
           'a.m','p.m','gen','sgt','capt','col','maj']);
@@ -837,7 +809,13 @@
           if (abbr.has(prevW) || prevW.endsWith('.')) return m;
           return p + ' ' + cap;
         });
-        c = c.replace(/([a-z])([A-Z][a-z])/g, (m, a, b) => b === 'Mc' || b === 'Mac' ? m : a + ' ' + b);
+        c = c.replace(/([a-z])([A-Z][a-z])/g, (m, a, b, off) => {
+          // Don't split "McXxx" / "MacXxx" name prefixes
+          const ws = c.lastIndexOf(' ', off) + 1;
+          const prefix = c.slice(ws, off + 2);
+          if (/^Mc[A-Z]|^Mac[A-Z]/.test(prefix)) return m;
+          return a + ' ' + b;
+        });
         c = c.replace(/(\d)([A-Za-z])/g, '$1 $2');
         c = c.replace(/([a-zA-Z])(\d)/g, '$1 $2');
         c = c.replace(/\s{2,}/g,' ').trim();
@@ -845,6 +823,26 @@
         if (c.length) blocks.push({ type:'paragraph', text:c });
         para = [];
       }
+
+      for (let i = 0; i < entries.length; i++) {
+        const e = entries[i];
+        const yGap = i > 0 ? entries[i-1].y - e.y : 0;
+        let brk = false;
+
+        if (i > 0) {
+          const p = entries[i-1];
+          if (yGap > PARA_GAP) brk = true;
+          if (!endsIncomplete(p.text) && !startsLower(e.text)) brk = true;
+          if (isHeading(e.text) && yGap > medianH * 0.5) brk = true;
+          if (isHeading(p.text)) brk = true;
+          if (/^[\d•·\-–—*•·]+[.)\s]/.test(e.text.trim())) brk = true;
+        }
+
+        if (brk && para.length) flushPara();
+        if (isHeading(e.text) && !para.length) { flushPara(); blocks.push({ type:'heading', text:e.text }); continue; }
+        para.push(e.text);
+      }
+      if (para.length) flushPara();
 
       // Merge adjacent short paragraphs
       if (blocks.length > 1) {
