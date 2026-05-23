@@ -12,17 +12,20 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0a0a0f;
-      --surface: #13131a;
-      --surface-2: #1c1c26;
-      --surface-3: #252535;
-      --text: #e8e8f0;
-      --text-2: #9898b0;
-      --text-3: #686880;
-      --accent: #6c5ce7;
-      --accent-2: #00cec9;
-      --accent-glow: rgba(108,92,231,0.25);
-      --border: #2a2a3a;
+      --bg: #07070d;
+      --surface: rgba(19,19,28,0.92);
+      --surface-2: rgba(28,28,40,0.85);
+      --surface-3: rgba(37,37,53,0.8);
+      --text: #ededf5;
+      --text-2: #9999b8;
+      --text-3: #666680;
+      --accent: #7c5cfc;
+      --accent-2: #00d4c8;
+      --accent-3: #a78bfa;
+      --accent-glow: rgba(124,92,252,0.3);
+      --accent-glow-2: rgba(0,212,200,0.2);
+      --border: rgba(255,255,255,0.06);
+      --border-2: rgba(255,255,255,0.1);
       --radius: 10px;
       --radius-sm: 6px;
       --radius-lg: 16px;
@@ -33,20 +36,28 @@
       --content-w: 720px;
       --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+      --transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      --glass: rgba(19,19,28,0.6);
+      --glass-border: rgba(255,255,255,0.05);
     }
 
     body.light {
-      --bg: #f5f3f7;
-      --surface: #ffffff;
-      --surface-2: #f0eef4;
-      --surface-3: #e4e0ec;
+      --bg: #f6f4fa;
+      --surface: rgba(255,255,255,0.85);
+      --surface-2: rgba(240,238,245,0.8);
+      --surface-3: rgba(228,224,236,0.75);
       --text: #1a1a2e;
       --text-2: #5a5a72;
       --text-3: #8a8aa0;
-      --accent: #6c5ce7;
+      --accent: #7c5cfc;
       --accent-2: #00b894;
-      --accent-glow: rgba(108,92,231,0.12);
-      --border: #dddae5;
+      --accent-3: #a78bfa;
+      --accent-glow: rgba(124,92,252,0.15);
+      --accent-glow-2: rgba(0,184,148,0.12);
+      --border: rgba(0,0,0,0.06);
+      --border-2: rgba(0,0,0,0.1);
+      --glass: rgba(255,255,255,0.6);
+      --glass-border: rgba(255,255,255,0.8);
     }
 
     html, body {
@@ -59,10 +70,11 @@
       -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      transition: background var(--transition), color var(--transition);
     }
 
     ::selection { background: var(--accent); color: #fff; }
-    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
@@ -75,114 +87,181 @@
       padding: 24px; text-align: center;
       background: var(--bg);
       z-index: 100;
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.6s var(--transition), transform 0.6s var(--transition);
     }
     #uploadScreen.hidden {
-      opacity: 0; transform: scale(0.96);
+      opacity: 0; transform: scale(0.95) translateY(8px);
       pointer-events: none;
     }
 
     .brand {
-      display: flex; align-items: center; gap: 10px;
-      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 6px;
     }
     .brand-icon {
-      width: 44px; height: 44px;
+      width: 48px; height: 48px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border-radius: 12px;
+      border-radius: 14px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px; color: #fff;
-      box-shadow: 0 8px 24px var(--accent-glow);
+      font-size: 22px; color: #fff;
+      box-shadow: 0 8px 32px var(--accent-glow);
+      transition: transform 0.3s ease;
     }
+    .brand-icon:hover { transform: scale(1.05) rotate(-2deg); }
     .brand h1 {
-      font-size: 20px; font-weight: 800;
-      letter-spacing: -0.5px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      font-size: 22px; font-weight: 800;
+      letter-spacing: -0.6px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3), var(--accent-2));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      background-size: 200% 200%;
+      animation: gradShift 6s ease infinite;
+    }
+    .brand-by {
+      font-size: 11px; color: var(--text-3);
+      letter-spacing: 0.5px;
+      font-weight: 500;
+      margin-top: 1px;
+    }
+    @keyframes gradShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
     }
 
     .tagline {
       font-size: 14px; color: var(--text-2);
-      margin-bottom: 32px; max-width: 360px;
-      line-height: 1.6;
+      margin-bottom: 36px; max-width: 380px;
+      line-height: 1.7;
     }
+    .tagline strong { color: var(--text); font-weight: 600; }
 
-    /* Drop zone */
+    /* ── Drop zone ── */
     .drop-box {
       width: 100%; max-width: 400px;
-      padding: 40px 24px;
-      border: 1.5px dashed var(--border);
+      padding: 44px 24px;
       border-radius: var(--radius-lg);
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all var(--transition);
       background: var(--surface);
       position: relative;
       overflow: hidden;
+      border: 1.5px solid var(--border);
     }
     .drop-box::before {
       content: '';
-      position: absolute; inset: -1px;
+      position: absolute; inset: -2px;
       border-radius: inherit;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: conic-gradient(from var(--angle, 0deg),
+        var(--accent), var(--accent-2), var(--accent-3),
+        var(--accent-2), var(--accent));
       opacity: 0;
-      transition: opacity 0.3s;
+      transition: opacity 0.5s;
       z-index: 0;
+      animation: rotateBorder 3s linear infinite;
       mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       mask-composite: exclude;
       -webkit-mask-composite: xor;
-      padding: 1.5px;
+      padding: 2px;
+    }
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes rotateBorder {
+      to { --angle: 360deg; }
     }
     .drop-box:hover::before,
-    .drop-box.dragover::before { opacity: 0.6; }
-    .drop-box:hover, .drop-box.dragover { border-color: transparent; }
+    .drop-box.dragover::before { opacity: 1; }
+    .drop-box:hover, .drop-box.dragover {
+      border-color: transparent;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 48px rgba(0,0,0,0.3);
+    }
     .drop-box > * { position: relative; z-index: 1; }
 
     .drop-box .icon {
-      font-size: 36px; margin-bottom: 12px;
+      font-size: 42px; margin-bottom: 14px;
       display: block;
+      transition: transform 0.4s var(--transition);
+      filter: drop-shadow(0 4px 12px var(--accent-glow));
     }
-    .drop-box p { font-size: 14px; color: var(--text-2); }
+    .drop-box:hover .icon { transform: scale(1.1) translateY(-2px); }
+    .drop-box p { font-size: 14px; color: var(--text-2); line-height: 1.6; }
     .drop-box .browse {
       color: var(--accent); font-weight: 600;
       text-decoration: none;
-      border-bottom: 1.5px dashed var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      transition: border-color 0.2s;
     }
+    .drop-box .browse:hover { border-color: transparent; }
     .drop-box input { display: none; }
+    .drop-hint {
+      font-size: 11px; color: var(--text-3);
+      margin-top: 10px;
+      letter-spacing: 0.3px;
+    }
 
-    .actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
     .btn {
-      padding: 10px 24px;
+      padding: 11px 28px;
       border-radius: 40px;
       font-size: 14px; font-weight: 600;
       border: none; cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all var(--transition);
       font-family: inherit;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 8px;
+      position: relative;
+      overflow: hidden;
     }
-    .btn:active { transform: scale(0.95); }
+    .btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.1);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn:active { transform: scale(0.96); }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
-      box-shadow: 0 4px 16px var(--accent-glow);
+      box-shadow: 0 4px 20px var(--accent-glow);
     }
-    .btn-primary:hover { box-shadow: 0 6px 24px var(--accent-glow); transform: translateY(-1px); }
+    .btn-primary:hover {
+      box-shadow: 0 8px 32px var(--accent-glow);
+      transform: translateY(-2px);
+    }
     .btn-primary:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: none; }
 
     .btn-ghost {
       background: var(--surface-2);
       color: var(--text-2);
+      border: 1px solid var(--border);
     }
-    .btn-ghost:hover { background: var(--surface-3); color: var(--text); }
+    .btn-ghost:hover { background: var(--surface-3); color: var(--text); transform: translateY(-1px); }
 
-    .footnote {
-      margin-top: 24px;
-      font-size: 12px; color: var(--text-3);
-      display: flex; gap: 16px; align-items: center;
+    .feature-badges {
+      margin-top: 28px;
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
     }
-    .footnote span { display: flex; align-items: center; gap: 4px; }
+    .feature-badges span {
+      font-size: 11px; color: var(--text-3);
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 5px;
+      letter-spacing: 0.2px;
+      transition: all 0.2s ease;
+    }
+    .feature-badges span:hover {
+      background: var(--surface-3);
+      color: var(--text-2);
+      transform: translateY(-1px);
+    }
 
     /* ═══════════════════════════ READER ═══════════════════════════ */
     #reader {
@@ -193,14 +272,21 @@
 
     /* ── Reading Progress ── */
     #progressBar {
-      position: fixed; top: 0; left: 0; right: 0; height: 2px;
+      position: fixed; top: 0; left: 0; right: 0; height: 2.5px;
       background: var(--surface-2); z-index: 999;
+      overflow: hidden;
     }
     #progressBar .fill {
       height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.15s ease;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+      transition: width 0.2s var(--transition);
       border-radius: 0 2px 2px 0;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     /* ── Toolbar ── */
@@ -210,11 +296,12 @@
       align-items: center;
       gap: 6px;
       padding: 0 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: var(--glass);
+      border-bottom: 1px solid var(--glass-border);
       flex-shrink: 0;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(24px) saturate(1.4);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      transition: background var(--transition);
     }
     .toolbar .fname {
       flex: 1; min-width: 0;
@@ -225,6 +312,13 @@
       letter-spacing: 0.2px;
     }
     .toolbar .fname strong { color: var(--text); font-weight: 700; }
+    .brand-by-sm {
+      color: var(--text-3);
+      font-weight: 400;
+      font-size: 10px;
+      margin-left: 6px;
+      opacity: 0.6;
+    }
 
     .tbtn {
       background: none; border: none;
@@ -234,12 +328,12 @@
       color: var(--text-2);
       display: flex; align-items: center; justify-content: center;
       font-size: 15px;
-      transition: all 0.15s;
+      transition: all 0.2s var(--transition);
       flex-shrink: 0;
       padding: 0 6px;
       position: relative;
     }
-    .tbtn:hover { background: var(--surface-2); color: var(--text); }
+    .tbtn:hover { background: var(--surface-2); color: var(--text); transform: scale(1.05); }
     .tbtn:active { transform: scale(0.9); }
     .tbtn.active { color: var(--accent); background: var(--accent-glow); }
     .tbtn .badge {
@@ -248,6 +342,11 @@
       border-radius: 50%;
       background: var(--accent-2);
       border: 2px solid var(--surface);
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
     }
 
     .divider {
@@ -262,10 +361,11 @@
       background: var(--surface-2);
       border-radius: var(--radius-sm);
       padding: 2px;
+      gap: 0;
     }
     .fgroup .tbtn { height: 26px; min-width: 26px; font-size: 12px; border-radius: 4px; }
     .fgroup .fval {
-      min-width: 28px; text-align: center;
+      min-width: 30px; text-align: center;
       font-size: 11px; font-weight: 700;
       color: var(--text-2);
       font-family: var(--font-mono);
@@ -279,22 +379,28 @@
       width: 100%; height: 3px;
       -webkit-appearance: none; appearance: none;
       background: var(--surface-3); border-radius: 2px; outline: none;
+      transition: background 0.2s;
     }
     .fslider-w input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 12px; height: 12px;
+      width: 14px; height: 14px;
       border-radius: 50%;
       background: var(--accent);
       cursor: pointer;
-      border: 2px solid var(--surface);
-      box-shadow: 0 0 8px var(--accent-glow);
+      border: 2.5px solid var(--surface);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .fslider-w input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 20px var(--accent-glow);
     }
     .fslider-w input[type="range"]::-moz-range-thumb {
-      width: 12px; height: 12px;
+      width: 14px; height: 14px;
       border-radius: 50%;
       background: var(--accent);
       cursor: pointer;
-      border: 2px solid var(--surface);
+      border: 2.5px solid var(--surface);
     }
 
     /* ── Scroll Container ── */
@@ -315,11 +421,18 @@
 
     .text-page {
       margin-bottom: 40px;
-      animation: fadeUp 0.4s ease both;
+      animation: pageIn 0.5s var(--transition) both;
     }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(16px); }
       to   { opacity: 1; transform: translateY(0); }
+    }
+    .text-page.page-out {
+      animation: pageOut 0.3s var(--transition) both;
+    }
+    @keyframes pageOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-12px); }
     }
 
     .text-page .sep {
@@ -339,11 +452,11 @@
       font-size: var(--font-size);
       line-height: var(--line-height);
       margin-bottom: calc(var(--font-size) * 0.75);
-      text-align: justify;
+      text-align: left;
       word-wrap: break-word;
       overflow-wrap: break-word;
-      hyphens: auto;
       color: var(--text);
+      transition: font-size 0.2s, line-height 0.2s;
     }
     .text-page p:last-child { margin-bottom: 0; }
 
@@ -369,36 +482,69 @@
     .empty-box {
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      height: 100%; color: var(--text-3); gap: 12px;
+      height: 100%; color: var(--text-3); gap: 16px;
       padding: 40px; text-align: center;
     }
-    .empty-box .big { font-size: 48px; opacity: 0.5; }
+    .empty-box .big { font-size: 52px; opacity: 0.5; }
     .empty-box p { font-size: 14px; line-height: 1.6; color: var(--text-2); }
 
-    /* Loading */
+    /* Loading — shimmer skeleton */
     .loader {
       display: flex; flex-direction: column;
-      align-items: center; gap: 16px;
-      padding: 60px 20px;
+      align-items: center; gap: 20px;
+      padding: 80px 20px;
     }
-    .spinner {
-      width: 32px; height: 32px;
-      border: 2.5px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    .loader-icon {
+      width: 48px; height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #fff;
+      box-shadow: 0 8px 32px var(--accent-glow);
+      animation: loaderPulse 1.5s ease infinite;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .loader span { font-size: 13px; color: var(--text-3); }
+    @keyframes loaderPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 8px 32px var(--accent-glow); }
+      50% { transform: scale(1.05); box-shadow: 0 12px 48px var(--accent-glow); }
+    }
+    .loader span {
+      font-size: 13px; color: var(--text-3);
+      font-weight: 500; letter-spacing: 0.3px;
+    }
     .loader .bar-w {
-      width: 200px; height: 3px;
-      background: var(--surface-2); border-radius: 2px; overflow: hidden;
+      width: 240px; height: 3px;
+      background: var(--surface-2); border-radius: 3px; overflow: hidden;
+      position: relative;
     }
     .loader .bar-w .fill {
       height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.3s;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+      background-size: 200% 100%;
+      animation: shimmer 1.5s linear infinite;
+      transition: width 0.4s var(--transition);
+      border-radius: 3px;
     }
+    .loader .skeleton-lines {
+      width: 240px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .loader .skeleton-lines .s-line {
+      height: 10px; border-radius: 5px;
+      background: var(--surface-2);
+      position: relative; overflow: hidden;
+    }
+    .loader .skeleton-lines .s-line::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+      animation: sweep 1.5s ease infinite;
+    }
+    @keyframes sweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .loader .skeleton-lines .s-line:nth-child(1) { width: 100%; }
+    .loader .skeleton-lines .s-line:nth-child(2) { width: 85%; }
+    .loader .skeleton-lines .s-line:nth-child(3) { width: 92%; }
+    .loader .skeleton-lines .s-line:nth-child(4) { width: 60%; }
 
     /* ── Bottom Nav ── */
     .bottom {
@@ -406,81 +552,126 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 0 12px;
+      gap: 14px;
+      background: var(--glass);
+      border-top: 1px solid var(--glass-border);
+      padding: 0 16px;
       flex-shrink: 0;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(24px) saturate(1.4);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      transition: background var(--transition);
     }
     .bottom .nav-btn {
-      padding: 8px 18px;
+      padding: 8px 20px;
       border-radius: 30px;
       font-size: 13px; font-weight: 600;
       border: none; cursor: pointer;
-      transition: all 0.2s;
+      transition: all var(--transition);
       font-family: inherit;
-      display: flex; align-items: center; gap: 4px;
+      display: flex; align-items: center; gap: 6px;
       background: var(--surface-2);
       color: var(--text-2);
+      position: relative;
+      overflow: hidden;
     }
-    .bottom .nav-btn:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+    .bottom .nav-btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.06);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .bottom .nav-btn:hover:not(:disabled)::after { opacity: 1; }
+    .bottom .nav-btn:hover:not(:disabled) {
+      background: var(--surface-3);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
     .bottom .nav-btn:active:not(:disabled) { transform: scale(0.95); }
-    .bottom .nav-btn:disabled { opacity: 0.25; cursor: default; }
+    .bottom .nav-btn:disabled { opacity: 0.2; cursor: default; }
     .bottom .nav-btn.primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
-      box-shadow: 0 4px 16px var(--accent-glow);
+      box-shadow: 0 4px 20px var(--accent-glow);
     }
+    .bottom .nav-btn.primary::after { background: rgba(255,255,255,0.1); }
     .bottom .nav-btn.primary:hover:not(:disabled) {
-      box-shadow: 0 6px 24px var(--accent-glow);
-      transform: translateY(-1px);
+      box-shadow: 0 8px 32px var(--accent-glow);
+      transform: translateY(-2px);
     }
     .bottom .nav-info {
       font-size: 12px; font-weight: 600;
       color: var(--text-3);
-      min-width: 64px; text-align: center;
+      min-width: 72px; text-align: center;
       font-family: var(--font-mono);
       letter-spacing: 0.5px;
     }
 
     /* ── Stats ── */
     .stats-bar {
-      display: flex; gap: 12px;
-      font-size: 10px; color: var(--text-3);
+      display: flex; gap: 10px;
+      font-size: 11px; color: var(--text-3);
       font-family: var(--font-mono);
       justify-content: center;
-      padding: 6px 0 2px;
-      letter-spacing: 0.2px;
+      padding: 12px 0 16px;
+      flex-wrap: wrap;
     }
-    .stats-bar span { display: flex; align-items: center; gap: 3px; }
+    .stats-bar span {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    .stats-bar span:hover {
+      background: var(--surface-3);
+      transform: translateY(-1px);
+    }
 
     /* ── Toast ── */
     .toast {
-      position: fixed; bottom: 76px; left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--surface-2);
+      position: fixed; bottom: 80px; left: 50%;
+      transform: translateX(-50%) translateY(20px) scale(0.95);
+      background: var(--glass);
       color: var(--text);
-      padding: 10px 22px;
+      padding: 12px 24px;
       border-radius: 30px;
       font-size: 13px; font-weight: 500;
       opacity: 0;
-      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.4s var(--transition);
       pointer-events: none;
       white-space: nowrap;
       z-index: 100;
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(24px) saturate(1.4);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
     }
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
     }
 
-    /* ── Theme toggle animation ── */
+    /* ── Theme toggle ── */
     .theme-toggle { font-size: 16px; }
+    .theme-toggle:hover { transform: rotate(15deg) scale(1.05); }
+
+    /* ── Keyboard hint ── */
+    .kbd-hint {
+      position: absolute; bottom: -2px; right: -2px;
+      font-size: 7px; font-weight: 700;
+      color: var(--text-3);
+      background: var(--surface-3);
+      padding: 0 3px;
+      border-radius: 2px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      line-height: 12px;
+      font-family: var(--font-mono);
+    }
+    .tbtn:hover .kbd-hint,
+    .nav-btn:hover .kbd-hint { opacity: 0.6; }
 
     /* ── Responsive ── */
     @media (min-width: 768px) {
@@ -499,10 +690,12 @@
       .toolbar .fname { font-size: 11px; }
       .fgroup .tbtn { height: 24px; min-width: 24px; font-size: 11px; }
       .fgroup .fval { min-width: 24px; font-size: 10px; }
-      .bottom .nav-btn { padding: 6px 12px; font-size: 12px; }
+      .bottom .nav-btn { padding: 6px 14px; font-size: 12px; }
+      .bottom .nav-btn span { display: none; }
       .bottom .nav-info { font-size: 11px; min-width: 56px; }
       .text-page p { text-align: left; }
-      .stats-bar { font-size: 9px; gap: 8px; }
+      .stats-bar { font-size: 10px; gap: 6px; }
+      .stats-bar span { padding: 4px 10px; }
     }
 
     /* ── Utility ── */
@@ -518,7 +711,10 @@
   <div id="uploadScreen">
     <div class="brand">
       <div class="brand-icon">⌘</div>
-      <h1>PDF.Text.Reader</h1>
+      <div>
+        <h1>PDF.Text.Reader</h1>
+        <p class="brand-by">by Ambikesh Srivastava</p>
+      </div>
     </div>
     <p class="tagline">
       Extract text from PDFs and read in a clean, <strong>fully customizable</strong> format.
@@ -529,6 +725,7 @@
       <input type="file" id="fileInput" accept=".pdf,application/pdf">
       <span class="icon">📄</span>
       <p>Drop PDF here or <span class="browse">browse</span> files</p>
+      <p class="drop-hint">Supports any text-based PDF · Research papers, books, articles</p>
     </div>
 
     <div class="actions">
@@ -536,11 +733,12 @@
       <button class="btn btn-ghost" id="themeToggleUpload">🌙 Theme</button>
     </div>
 
-    <div class="footnote">
-      <span>📚 Research Papers</span>
+    <div class="feature-badges">
+      <span>📚 Research</span>
       <span>📘 Journals</span>
       <span>📖 Books</span>
       <span>⚡ Any PDF</span>
+      <span>🎨 Customizable</span>
     </div>
   </div>
 
@@ -548,8 +746,8 @@
   <div id="reader">
     <!-- Toolbar -->
     <div class="toolbar">
-      <button class="tbtn" id="backBtn" title="Close PDF">←</button>
-      <span class="fname" id="fileName"><strong>PDF</strong> · Text Reader</span>
+      <button class="tbtn" id="backBtn" title="Close PDF (Esc)">←<span class="kbd-hint">Esc</span></button>
+      <span class="fname" id="fileName"><strong>PDF</strong> · Text Reader <span class="brand-by-sm">by Ambikesh</span></span>
 
       <div class="divider"></div>
 
@@ -568,14 +766,14 @@
       <!-- Font family -->
       <button class="tbtn" id="fontFamilyBtn" title="Font family">Aa</button>
       <!-- Line height -->
-      <button class="tbtn" id="lineHeightBtn" title="Line spacing">¶</button>
+      <button class="tbtn" id="lineHeightBtn" title="Line spacing">¶<span class="kbd-hint">L</span></button>
       <!-- Stats toggle -->
-      <button class="tbtn" id="statsToggleBtn" title="Toggle stats">Σ</button>
+      <button class="tbtn" id="statsToggleBtn" title="Toggle stats">Σ<span class="kbd-hint">S</span></button>
 
       <div style="flex:1"></div>
 
       <!-- Theme -->
-      <button class="tbtn theme-toggle" id="darkModeBtn" title="Toggle theme">🌙</button>
+      <button class="tbtn theme-toggle" id="darkModeBtn" title="Toggle theme">🌙<span class="kbd-hint">T</span></button>
     </div>
 
     <!-- Scroll area -->
@@ -586,9 +784,9 @@
 
     <!-- Bottom navigation -->
     <div class="bottom">
-      <button class="nav-btn" id="prevPageBtn" disabled>← <span>Previous</span></button>
+      <button class="nav-btn" id="prevPageBtn" disabled>← <span>Previous</span><span class="kbd-hint">←</span></button>
       <span class="nav-info" id="navInfo">—</span>
-      <button class="nav-btn primary" id="nextPageBtn" disabled><span>Next</span> →</button>
+      <button class="nav-btn primary" id="nextPageBtn" disabled><span>Next</span> →<span class="kbd-hint">→</span></button>
     </div>
   </div>
 
@@ -695,12 +893,15 @@
       const content = await page.getTextContent({ normalizeWhitespace: true });
 
       // ── Word shards from PDF.js ──
-      let items = content.items.filter(it => it.str && it.str.trim().length > 0);
+      // Note: Keep space-only items too! Some PDFs encode spaces as " " items.
+      // Filtering them out with .trim() would merge words together.
+      let items = content.items.filter(it => it.str && it.str.length > 0);
       if (items.length === 0) return [{ type: 'paragraph', text: '' }];
 
-      // Font metrics for spacing decisions
-      const heights = items.map(it => it.height || 0).filter(h => h > 1);
-      const widths  = items.map(it => it.width  || 0).filter(w => w > 0);
+      // Font metrics — exclude space items (they have width=0 or very small)
+      const realItems = items.filter(it => it.str.trim().length > 0);
+      const heights = realItems.map(it => it.height || 0).filter(h => h > 1);
+      const widths  = realItems.map(it => it.width  || 0).filter(w => w > 0);
       const medianH = heights.length ? heights.sort((a,b)=>a-b)[Math.floor(heights.length/2)] : 10;
       const avgW    = widths.length ? widths.reduce((a,b)=>a+b,0) / widths.length : 5;
 
@@ -750,8 +951,18 @@
       const entries = lines.map(line => {
         let t = '';
         for (let i = 0; i < line.items.length; i++) {
-          if (i > 0) t += shardGap(line.items[i-1], line.items[i]);
-          t += line.items[i].str;
+          const item = line.items[i];
+          if (i > 0) {
+            const prev = line.items[i-1];
+            const prevIsSpace = prev.str.trim().length === 0;
+            const currIsSpace = item.str.trim().length === 0;
+            // If either item is purely whitespace, skip gap spacing
+            // (the space item's str IS the space between words)
+            if (!prevIsSpace && !currIsSpace) {
+              t += shardGap(prev, item);
+            }
+          }
+          t += item.str;
         }
         return { y: line.y, text: t.replace(/\s{10,}/g,' ').trim() };
       }).filter(e => e.text.length > 0);
@@ -885,11 +1096,26 @@
     }
 
     async function loadPDFBuffer(data, name) {
-      fileName.innerHTML = `<strong>${esc(name)}</strong> · Text Reader`;
-      textC.innerHTML = `<div class="loader"><div class="spinner"></div><span>Extracting text from PDF…</span></div>`;
+      fileName.innerHTML = `<strong>${esc(name)}</strong> · Text Reader <span class="brand-by-sm">by Ambikesh</span>`;
+      textC.innerHTML = `
+        <div class="loader">
+          <div class="loader-icon">📄</div>
+          <span>Extracting text from PDF…</span>
+          <div class="bar-w"><div class="fill" id="progressFill"></div></div>
+          <div class="skeleton-lines">
+            <div class="s-line"></div>
+            <div class="s-line"></div>
+            <div class="s-line"></div>
+            <div class="s-line"></div>
+          </div>
+        </div>`;
+      progressFill.style.width = '0%';
+
+      // Use the progressFill inside the loader
+      const loaderFill = document.querySelector('.loader .bar-w .fill');
+
       uploadScreen.classList.add('hidden');
       readerEl.classList.add('active');
-      progressFill.style.width = '0%';
 
       try {
         pdfDoc = await pdfjsLib.getDocument({ data }).promise;
@@ -910,13 +1136,15 @@
               totalChars += b.text.length;
             }
           }
-          progressFill.style.width = Math.round(i / totalPages * 100) + '%';
+          const pct = Math.round(i / totalPages * 100) + '%';
+          if (loaderFill) loaderFill.style.width = pct;
+          progressFill.style.width = pct;
         }
 
         renderText();
         updateNav();
         scrollCont.scrollTop = 0;
-        showToast(`✅ ${totalPages} pages · ${totalWords.toLocaleString('en')} words extracted`);
+        showToast(`✅ ${totalPages} pages · ${totalWords.toLocaleString('en')} words`);
       } catch (err) {
         console.error(err);
         textC.innerHTML = `<div class="empty-box"><div class="big">⚠️</div><p>Could not load PDF.<br>File may be corrupted, password-protected, or contains only scanned images.</p></div>`;
@@ -943,12 +1171,13 @@
       let html = '';
       for (let i = 0; i < allPageHTML.length; i++) {
         const content = allPageHTML[i];
+        const delay = Math.min(i * 30, 300); // stagger animation
         if (!content.trim()) {
-          html += `<div class="text-page" data-page="${i+1}">
+          html += `<div class="text-page" data-page="${i+1}" style="animation-delay:${delay}ms">
             <div class="sep">Page ${i+1}</div>
             <p style="color:var(--text-3);font-style:italic;text-align:center;">[No text on this page]</p></div>`;
         } else {
-          html += `<div class="text-page" data-page="${i+1}">
+          html += `<div class="text-page" data-page="${i+1}" style="animation-delay:${delay}ms">
             ${i > 0 ? `<div class="sep">Page ${i+1}</div>` : ''}
             ${content}</div>`;
         }
@@ -979,10 +1208,23 @@
 
     function goToPage(num) {
       if (!pdfDoc || num < 1 || num > totalPages) return;
+      const prev = currentPage;
       currentPage = num;
       updateNav();
+
+      // Animate current page out, then scroll
+      const prevEl = textC.querySelector(`.text-page[data-page="${prev}"]`);
+      if (prevEl) prevEl.classList.add('page-out');
+
       const el = textC.querySelector(`.text-page[data-page="${num}"]`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(() => {
+            document.querySelectorAll('.text-page.page-out').forEach(p => p.classList.remove('page-out'));
+          }, 400);
+        }, 50);
+      }
     }
 
     prevPageBtn.addEventListener('click', () => goToPage(currentPage - 1));
@@ -993,6 +1235,15 @@
       clearTimeout(scrollThrottle);
       scrollThrottle = setTimeout(() => {
         if (!pdfDoc) return;
+
+        // Reading progress from scroll position
+        const sh = scrollCont.scrollHeight - scrollCont.clientHeight;
+        if (sh > 0) {
+          const pct = Math.min(100, Math.round((scrollCont.scrollTop / sh) * 100));
+          progressFill.style.width = pct + '%';
+        }
+
+        // Detect current page
         const pages = textC.querySelectorAll('.text-page');
         const cr = scrollCont.getBoundingClientRect();
         const center = cr.top + cr.height / 3;
@@ -1045,7 +1296,11 @@
       readerEl.classList.remove('active'); uploadScreen.classList.remove('hidden');
       fileInput.value = ''; totalPages = 0; currentPage = 1; totalWords = 0; totalChars = 0;
       updateNav(); updateStats();
+      // Focus back to upload screen for keyboard accessibility
+      setTimeout(() => dropZone.focus(), 100);
     });
+    dropZone.setAttribute('tabindex', '0');
+    dropZone.addEventListener('keydown', e => { if (e.key === 'Enter') fileInput.click(); });
 
     /* ═══════════════════════════════════════════════════════════
        Upload
@@ -1065,7 +1320,7 @@
        Sample PDF
        ═══════════════════════════════════════════════════════════ */
     sampleBtn.addEventListener('click', () => {
-      sampleBtn.disabled = true; sampleBtn.textContent = '⏳ Downloading…';
+      sampleBtn.disabled = true; sampleBtn.textContent = '⏳ Loading…';
       fetch('https://arxiv.org/pdf/1706.03762.pdf')
         .then(r => { if (!r.ok) throw Error('Network'); return r.arrayBuffer(); })
         .then(buf => {
@@ -1074,7 +1329,7 @@
         })
         .catch(() => {
           sampleBtn.disabled = false; sampleBtn.textContent = '⟳ Open Sample PDF';
-          showToast('Check your internet connection');
+          showToast('🌐 Check your internet connection');
         });
     });
 
@@ -1083,8 +1338,14 @@
        ═══════════════════════════════════════════════════════════ */
     document.addEventListener('keydown', e => {
       if (!readerEl.classList.contains('active')) return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goToPage(currentPage + 1); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goToPage(currentPage - 1); }
+      switch (e.key) {
+        case 'ArrowRight': case 'ArrowDown': e.preventDefault(); goToPage(currentPage + 1); break;
+        case 'ArrowLeft':  case 'ArrowUp':   e.preventDefault(); goToPage(currentPage - 1); break;
+        case 'Escape':     e.preventDefault(); backBtn.click(); break;
+        case 'l': case 'L': e.preventDefault(); lineHeightBtn.click(); break;
+        case 's': case 'S': e.preventDefault(); statsToggleBtn.click(); break;
+        case 't': case 'T': e.preventDefault(); darkModeBtn.click(); break;
+      }
     });
 
     /* ═══════════════════════════════════════════════════════════
