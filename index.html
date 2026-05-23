@@ -713,7 +713,7 @@
         const prev = merged[merged.length - 1];
         const sameLine = Math.abs(item.transform[5] - prev.transform[5]) <= avgH * 0.4;
         const xGap = item.transform[4] - (prev.transform[4] + (prev.width || 0));
-        if (sameLine && xGap < avgW * 0.2 && xGap > -avgW) {
+        if (sameLine && xGap < avgW * 0.15 && xGap > -avgW) {
           prev.str += item.str;
           prev.width = (prev.width || 0) + (item.width || 0) + Math.max(0, xGap);
         } else {
